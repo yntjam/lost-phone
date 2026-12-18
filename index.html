@@ -91,6 +91,25 @@
                 <div class="text-xs text-zinc-400 mt-1">คืนวันศุกร์ที่ 13 • แบตเตอรี่คงเหลือ 28%</div>
             </div>
 
+            <!-- ปุ่มและแถบสถานะสมาชิกบนหน้าจอล็อกสกรีน -->
+            <div class="mt-3">
+                <button id="btn-open-auth" onclick="openAuthModal('login')" class="w-full py-2 px-3 rounded-xl bg-zinc-900/90 hover:bg-zinc-800 border border-zinc-700 text-xs font-title font-semibold text-zinc-200 flex items-center justify-center gap-1.5 transition">
+                    <span>👤</span> เข้าสู่ระบบ / สมัครสมาชิก
+                </button>
+                <div id="auth-profile-bar" class="hidden bg-zinc-900/90 border border-rose-900/60 rounded-xl px-3 py-2 flex items-center justify-between text-xs">
+                    <div class="flex items-center gap-2 text-left">
+                        <span class="text-sm">🕵️</span>
+                        <div>
+                            <div class="font-bold text-white leading-tight">ผู้สืบสวน: <span id="auth-username-display" class="text-rose-400">-</span></div>
+                            <div class="text-[10px] text-zinc-400">ปลดล็อกฉากจบ: <b id="auth-endings-display" class="text-amber-400">0/4</b> แบบ</div>
+                        </div>
+                    </div>
+                    <button onclick="logoutUser()" class="text-[10px] text-rose-400 hover:text-rose-300 border border-rose-800/60 bg-rose-950/40 px-2 py-1 rounded-lg transition">
+                        ออก
+                    </button>
+                </div>
+            </div>
+
             <div class="my-auto space-y-2.5 text-left">
                 <div class="bg-zinc-900/95 border border-zinc-800 rounded-2xl p-3.5 shadow-lg">
                     <div class="flex items-center justify-between text-[11px] text-zinc-400 mb-1">
@@ -312,6 +331,70 @@
                         บันทึกการตั้งค่า
                     </button>
                 </div>
+            </div>
+        </div>
+
+        <!-- ==================== 7. หน้าต่างสมัครสมาชิก & เข้าสู่ระบบ ==================== -->
+        <div id="modal-auth" class="hidden absolute inset-0 z-40 bg-zinc-950/95 backdrop-blur-md flex items-center justify-center p-4">
+            <div class="w-full max-w-sm bg-zinc-900 border border-rose-900/70 rounded-2xl p-5 space-y-4 shadow-2xl">
+                <div class="flex items-center justify-between border-b border-zinc-800 pb-2.5">
+                    <div>
+                        <h3 class="font-title font-bold text-sm text-rose-400">👤 บัญชีผู้สืบสวน ม.5/4</h3>
+                        <p class="text-[11px] text-zinc-400">สมัครสมาชิกเพื่อบันทึกประวัติการเล่น</p>
+                    </div>
+                    <button onclick="closeAuthModal()" class="text-zinc-400 hover:text-white text-sm px-2 py-1">✕</button>
+                </div>
+
+                <!-- แท็บสลับ เข้าสู่ระบบ / สมัครสมาชิก -->
+                <div class="grid grid-cols-2 gap-1.5 bg-zinc-950 p-1 rounded-xl border border-zinc-800">
+                    <button id="auth-tab-login" onclick="switchAuthTab('login')" class="py-1.5 rounded-lg text-xs font-title font-bold bg-rose-600 text-white transition">
+                        เข้าสู่ระบบ
+                    </button>
+                    <button id="auth-tab-register" onclick="switchAuthTab('register')" class="py-1.5 rounded-lg text-xs font-title font-bold text-zinc-400 hover:text-white transition">
+                        สมัครสมาชิก
+                    </button>
+                </div>
+
+                <div id="auth-status-msg" class="hidden text-[11px] px-3 py-2 rounded-xl border"></div>
+
+                <!-- ฟอร์มเข้าสู่ระบบ -->
+                <form id="form-login" onsubmit="handleLogin(event)" class="space-y-3 text-left">
+                    <div>
+                        <label class="block text-xs text-zinc-300 mb-1">ชื่อผู้ใช้ (Username)</label>
+                        <input id="login-username" type="text" required placeholder="เช่น detective_01"
+                            class="w-full bg-zinc-950 border border-zinc-700 focus:border-rose-500 rounded-xl px-3 py-2 text-xs text-white outline-none font-mono-code">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-zinc-300 mb-1">รหัสผ่าน (Password)</label>
+                        <input id="login-password" type="password" required placeholder="••••••"
+                            class="w-full bg-zinc-950 border border-zinc-700 focus:border-rose-500 rounded-xl px-3 py-2 text-xs text-white outline-none">
+                    </div>
+                    <button type="submit" class="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-title font-bold text-xs shadow-md transition">
+                        เข้าสู่ระบบ
+                    </button>
+                </form>
+
+                <!-- ฟอร์มสมัครสมาชิก -->
+                <form id="form-register" onsubmit="handleRegister(event)" class="hidden space-y-3 text-left">
+                    <div>
+                        <label class="block text-xs text-zinc-300 mb-1">ชื่อผู้ใช้ (Username)</label>
+                        <input id="reg-username" type="text" required minlength="3" placeholder="อย่างน้อย 3 ตัวอักษร"
+                            class="w-full bg-zinc-950 border border-zinc-700 focus:border-rose-500 rounded-xl px-3 py-2 text-xs text-white outline-none font-mono-code">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-zinc-300 mb-1">รหัสผ่าน (Password)</label>
+                        <input id="reg-password" type="password" required minlength="4" placeholder="อย่างน้อย 4 ตัวอักษร"
+                            class="w-full bg-zinc-950 border border-zinc-700 focus:border-rose-500 rounded-xl px-3 py-2 text-xs text-white outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-zinc-300 mb-1">ยืนยันรหัสผ่าน (Confirm Password)</label>
+                        <input id="reg-confirm" type="password" required minlength="4" placeholder="กรอกรหัสผ่านอีกครั้ง"
+                            class="w-full bg-zinc-950 border border-zinc-700 focus:border-rose-500 rounded-xl px-3 py-2 text-xs text-white outline-none">
+                    </div>
+                    <button type="submit" class="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-title font-bold text-xs shadow-md transition">
+                        สร้างบัญชีใหม่
+                    </button>
+                </form>
             </div>
         </div>
 
@@ -875,16 +958,140 @@
         function updateEndingCounter() {
             const el = document.getElementById('lock-endings-count');
             if (el) el.textContent = `${unlockedEndings.length} / 4 แบบ`;
+            const authEndingsEl = document.getElementById('auth-endings-display');
+            if (authEndingsEl) authEndingsEl.textContent = `${unlockedEndings.length}/4`;
         }
 
+        // ==================== ระบบสมัครสมาชิก & เข้าสู่ระบบ ====================
+        const LP_USERS_KEY = 'lost_phone_users_v1';
+        const LP_SESSION_KEY = 'lost_phone_session_v1';
+
+        function getLpUsers() {
+            try { return JSON.parse(localStorage.getItem(LP_USERS_KEY) || '{}'); } catch (e) { return {}; }
+        }
+
+        function saveLpUsers(users) {
+            localStorage.setItem(LP_USERS_KEY, JSON.stringify(users));
+        }
+
+        function getLpCurrentUser() {
+            return localStorage.getItem(LP_SESSION_KEY) || null;
+        }
+
+        function openAuthModal(tab = 'login') {
+            playChatSfx('msg');
+            document.getElementById('auth-status-msg').classList.add('hidden');
+            switchAuthTab(tab);
+            document.getElementById('modal-auth').classList.remove('hidden');
+        }
+
+        function closeAuthModal() {
+            document.getElementById('modal-auth').classList.add('hidden');
+        }
+
+        function switchAuthTab(tab) {
+            const isLogin = tab === 'login';
+            document.getElementById('form-login').classList.toggle('hidden', !isLogin);
+            document.getElementById('form-register').classList.toggle('hidden', isLogin);
+            document.getElementById('auth-tab-login').className = isLogin
+                ? 'py-1.5 rounded-lg text-xs font-title font-bold bg-rose-600 text-white transition'
+                : 'py-1.5 rounded-lg text-xs font-title font-bold text-zinc-400 hover:text-white transition';
+            document.getElementById('auth-tab-register').className = !isLogin
+                ? 'py-1.5 rounded-lg text-xs font-title font-bold bg-rose-600 text-white transition'
+                : 'py-1.5 rounded-lg text-xs font-title font-bold text-zinc-400 hover:text-white transition';
+            document.getElementById('auth-status-msg').classList.add('hidden');
+        }
+
+        function showAuthStatus(text, isSuccess) {
+            const el = document.getElementById('auth-status-msg');
+            el.textContent = text;
+            el.className = isSuccess
+                ? 'text-[11px] px-3 py-2 rounded-xl border bg-emerald-950/60 border-emerald-700 text-emerald-300'
+                : 'text-[11px] px-3 py-2 rounded-xl border bg-rose-950/60 border-rose-700 text-rose-300';
+            el.classList.remove('hidden');
+        }
+
+        function handleRegister(e) {
+            e.preventDefault();
+            const username = document.getElementById('reg-username').value.trim();
+            const password = document.getElementById('reg-password').value;
+            const confirm = document.getElementById('reg-confirm').value;
+
+            if (password !== confirm) {
+                showAuthStatus('❌ รหัสผ่านและยืนยันรหัสผ่านไม่ตรงกัน', false);
+                return;
+            }
+
+            const users = getLpUsers();
+            if (users[username]) {
+                showAuthStatus('⚠️ ชื่อผู้ใช้นี้มีคนใช้แล้ว กรุณาใช้ชื่ออื่น', false);
+                return;
+            }
+
+            users[username] = { password, createdAt: new Date().toISOString() };
+            saveLpUsers(users);
+            localStorage.setItem(LP_SESSION_KEY, username);
+            updateAuthUI();
+            sendGameEventToApi('user_register', { username });
+            showAuthStatus('✅ สมัครสมาชิกสำเร็จ!', true);
+            document.getElementById('form-register').reset();
+            setTimeout(() => closeAuthModal(), 800);
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const username = document.getElementById('login-username').value.trim();
+            const password = document.getElementById('login-password').value;
+            const users = getLpUsers();
+
+            if (!users[username] || users[username].password !== password) {
+                showAuthStatus('❌ ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง', false);
+                return;
+            }
+
+            localStorage.setItem(LP_SESSION_KEY, username);
+            updateAuthUI();
+            sendGameEventToApi('user_login', { username });
+            showAuthStatus('✅ เข้าสู่ระบบสำเร็จ!', true);
+            document.getElementById('form-login').reset();
+            setTimeout(() => closeAuthModal(), 700);
+        }
+
+        function logoutUser() {
+            localStorage.removeItem(LP_SESSION_KEY);
+            updateAuthUI();
+        }
+
+        function updateAuthUI() {
+            const username = getLpCurrentUser();
+            const btn = document.getElementById('btn-open-auth');
+            const bar = document.getElementById('auth-profile-bar');
+            if (!btn || !bar) return;
+
+            if (username) {
+                btn.classList.add('hidden');
+                bar.classList.remove('hidden');
+                document.getElementById('auth-username-display').textContent = username;
+                updateEndingCounter();
+            } else {
+                btn.classList.remove('hidden');
+                bar.classList.add('hidden');
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            updateAuthUI();
+            updateEndingCounter();
+        });
+
         function triggerGlitch() {
+            const device = document.getElementById('phone-device');
+            if (!device) return;
+            device.classList.remove('glitch-active');
+            void device.offsetWidth;
+            device.classList.add('glitch-active');
             playChatSfx('ghost');
-            const phone = document.getElementById('phone-device');
-            if (!phone) return;
-            phone.classList.remove('glitch-active');
-            void phone.offsetWidth;
-            phone.classList.add('glitch-active');
-            setTimeout(() => phone.classList.remove('glitch-active'), 400);
+            setTimeout(() => device.classList.remove('glitch-active'), 360);
         }
 
         async function loadStoryNode(nodeKey) {
@@ -898,61 +1105,73 @@
             currentNodeKey = nodeKey;
             isTyping = true;
 
-            const clockEl = document.getElementById('phone-clock');
             const stepEl = document.getElementById('step-counter');
+            if (stepEl) stepEl.textContent = node.step || '';
+            const clockEl = document.getElementById('phone-clock');
             if (clockEl && node.time) clockEl.textContent = node.time;
-            if (stepEl && node.step) stepEl.textContent = node.step;
 
-            if (node.glitch) triggerGlitch();
             if (typeof node.unlockPhoto === 'number' && EVIDENCE_PHOTOS[node.unlockPhoto]) {
-                const targetPhoto = EVIDENCE_PHOTOS[node.unlockPhoto];
-                if (!unlockedPhotos.some(p => p.id === targetPhoto.id)) {
-                    unlockedPhotos.push(targetPhoto);
-                    document.getElementById('badge-gallery')?.classList.remove('hidden');
+                const photo = EVIDENCE_PHOTOS[node.unlockPhoto];
+                if (!unlockedPhotos.some(p => p.id === photo.id)) {
+                    unlockedPhotos.push(photo);
+                    const badge = document.getElementById('badge-gallery');
+                    if (badge) badge.classList.remove('hidden');
                     updateStatusUI();
                 }
             }
 
-            const optionsBox = document.getElementById('reply-options');
+            if (node.glitch) triggerGlitch();
+
+            const replyBox = document.getElementById('reply-options');
             const puzzleBox = document.getElementById('puzzle-input-box');
-            optionsBox.innerHTML = '';
+            const promptLabel = document.getElementById('action-prompt-label');
+            const typingEl = document.getElementById('typing-indicator');
+            const typingName = document.getElementById('typing-name');
+
+            replyBox.innerHTML = '';
+            replyBox.classList.add('hidden');
             puzzleBox.classList.add('hidden');
 
-            const typingEl = document.getElementById('typing-indicator');
-            const typingNameEl = document.getElementById('typing-name');
+            sendGameEventToApi('story_node', { node: nodeKey });
 
             for (const msg of (node.messages || [])) {
                 if (msg.sender === 'npc') {
-                    typingNameEl.textContent = msg.name || 'พลอยใส';
-                    typingEl.classList.remove('hidden');
-                    await delay(550);
-                    typingEl.classList.add('hidden');
+                    if (typingName) typingName.textContent = msg.name || 'พลอยใส';
+                    if (typingEl) typingEl.classList.remove('hidden');
+                    await delay(650);
+                    if (typingEl) typingEl.classList.add('hidden');
                     playChatSfx('msg');
                 } else {
-                    await delay(300);
+                    await delay(350);
+                    playChatSfx('ghost');
                 }
                 appendMessage(msg);
             }
 
-            isTyping = false;
-            sendGameEventToApi('node_enter', { node: nodeKey, step: node.step });
-
             if (node.triggerCall) {
-                triggerIncomingCall(node.callerName, node.callText);
+                setTimeout(() => {
+                    triggerIncomingCall(node.callerName, node.callText);
+                }, 400);
             }
 
+            isTyping = false;
+
             if (node.puzzle) {
-                document.getElementById('action-prompt-label').textContent = 'ถอดรหัส / ตอบคำถามเพื่อไปต่อ:';
-                document.getElementById('puzzle-hint-text').textContent = node.puzzle.hint;
+                if (promptLabel) promptLabel.textContent = '🔐 พิมพ์รหัสผ่านหรือคำตอบ:';
+                const hintEl = document.getElementById('puzzle-hint-text');
+                if (hintEl) hintEl.textContent = node.puzzle.hint;
                 puzzleBox.classList.remove('hidden');
+                const inputEl = document.getElementById('puzzle-answer-field');
+                if (inputEl) inputEl.focus();
             } else if (node.choices) {
-                document.getElementById('action-prompt-label').textContent = 'เลือกการกระทำของคุณ:';
+                if (promptLabel) promptLabel.textContent = 'เลือกการกระทำของคุณ:';
+                replyBox.classList.remove('hidden');
                 node.choices.forEach(choice => {
                     const btn = document.createElement('button');
-                    btn.className = 'w-full text-left p-3 rounded-xl bg-zinc-800/90 hover:bg-zinc-700 border border-zinc-700 text-xs sm:text-sm text-zinc-100 transition active:scale-[0.99]';
+                    btn.className = 'w-full text-left py-2.5 px-3.5 rounded-xl bg-zinc-800 hover:bg-rose-600/90 border border-zinc-700 hover:border-rose-400 text-xs sm:text-sm text-zinc-100 font-medium transition active:scale-[0.98]';
                     btn.textContent = choice.text;
                     btn.onclick = () => selectChoice(choice);
-                    optionsBox.appendChild(btn);
+                    replyBox.appendChild(btn);
                 });
             }
         }
